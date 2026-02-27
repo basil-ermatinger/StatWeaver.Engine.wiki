@@ -42,6 +42,6 @@ The solution follows a strict Clean Architecture approach. Each layer is impleme
 * Base abstraction (Entity, AggregateRoot)
 
 **Folder Structure**
-/Entities        → Core domain aggregates
-/Enums           → Domain-specific enumerations
+* /Entities        → Core domain aggregates
+* /Enums           → Domain-specific enumerations
 
