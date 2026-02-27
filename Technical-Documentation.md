@@ -27,3 +27,21 @@ The goal is to provide a clean, extensible engine that supports:
 * Stronly typed relational model with flexible JSON extensions
 * Extensible stat calculation engine
 * Version-aware data modeling
+
+# Solution Structure
+The solution follows a strict Clean Architecture approach. Each layer is implemented as a separate project to enforce dependency boundaries and long-term scalability.
+
+## StatWeaver.Engine.Domain
+**Project type**: .Net Class Library
+**Responsibility**: Pure domain model and business rules. No external framework dependencies.
+
+**Contains**:
+* Entities (Game, Skill, Build, Stat, etc.)
+* Enums
+* Domain Services (when logic doesn't belong to a single entity)
+* Base abstraction (Entity, AggregateRoot)
+
+**Folder Structure**
+/Entities        → Core domain aggregates
+/Enums           → Domain-specific enumerations
+
