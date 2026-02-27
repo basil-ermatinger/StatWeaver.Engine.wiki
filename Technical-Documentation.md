@@ -45,3 +45,4 @@ The solution follows a strict Clean Architecture approach. Each layer is impleme
 * /Entities        → Core domain aggregates
 * /Enums           → Domain-specific enumerations
 
+**Dependencies**: None (inner-most layer)
