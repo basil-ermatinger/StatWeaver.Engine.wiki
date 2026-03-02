@@ -81,9 +81,9 @@ StatWeaver.Engine.sln
 **Folder Structure**:
 
 * /Features         → Feature slices (recommended)
- *   /Builds         → Create/Update/Get/Calculate build use cases
- *  /Games          → List/Get game + version use cases
- *  /ReferenceData  → Skills/Stats/Tags lookup use cases (optional)
+  * /Builds         → Create/Update/Get/Calculate build use cases
+  * /Games          → List/Get game + version use cases
+  * /ReferenceData  → Skills/Stats/Tags lookup use cases (optional)
 * /Abstractions     → Interfaces (repositories, IClock, ICurrentUser, ...)
 * /DTOs             → Application DTOs (use-case level contracts)
 * /Validation       → Validators (FluentValidation or custom)
@@ -95,8 +95,7 @@ StatWeaver.Engine.sln
 
 ## StatWeaver.Engine.Infrastructure
 
-**Project Type**: .NET Class Library (EF Core)
-
+**Project Type**: .NET Class Library (EF Core)<br>
 **Responsibility**: Technical implementations
 
 **Contains**:
@@ -111,16 +110,16 @@ StatWeaver.Engine.sln
 **Folder Structure**:
 
 * /Persistence
->  /DbContexts        → StatWeaverDbContext & factory classes
->  /Configurations     → IEntityTypeConfiguration<> mappings
->  /Migrations         → EF Core migrations (auto-generated)
->  /Seeding            → Reference data initialization (Games, Skills, Stats)
->  /Interceptors       → SaveChanges interceptors (audit handling, etc.)
->  /Conventions        → Global EF conventions (string lengths, defaults)
+  * /DbContexts        → StatWeaverDbContext & factory classes  
+  * /Configurations     → IEntityTypeConfiguration<> mappings
+  * /Migrations         → EF Core migrations (auto-generated)
+  * /Seeding            → Reference data initialization (Games, Skills, Stats)
+  * /Interceptors       → SaveChanges interceptors (audit handling, etc.)
+  * /Conventions        → Global EF conventions (string lengths, defaults)
 * /Repositories         → Concrete implementations of Application abstractions
->  /Builds             → Build-specific repositories & projections
->  /Games              → Game & version repositories
->  /Common             → Shared base repository logic & helpers
+  * /Builds             → Build-specific repositories & projections
+  * /Games              → Game & version repositories
+  * /Common             → Shared base repository logic & helpers
 * /UnitOfWork           → Optional transaction orchestration
 * /Serialization        → JSON converters (ExtraJson handling, custom types)
 * /Time                 → Infrastructure implementations (e.g., SystemClock)
@@ -131,9 +130,8 @@ StatWeaver.Engine.sln
 
 ## StatWeaver.Engine.API
 
-**Project Type**: ASP.NET Core Web API
-**Role**: Startup Project
-
+**Project Type**: ASP.NET Core Web API<br>
+**Role**: Startup Project<br>
 **Responsibility**: HTTP layer & application composition root
 
 **Contains**:
@@ -159,7 +157,7 @@ StatWeaver.Engine.sln
 
 ## StatWeaver.Engine.GameModules.[GameName]
 
-**Project Type**: .NET Class Library
+**Project Type**: .NET Class Library<br>
 **Responsibility**: Game-specific extensions
 
 **Contains**:
@@ -181,11 +179,10 @@ StatWeaver.Engine.sln
 **Dependencies**: Application, Domain
 
 ## Dependency Rules
-API → Application → Domain
-Infrastructure → Application & Domain
-GameModules → Application & Domain
-
-Domain never depends on outer layers.
+* API → Application → Domain
+* Infrastructure → Application & Domain
+* GameModules → Application & Domain
+* Domain never depends on outer layers.
 
 # Core Engine Responsibilities
 
