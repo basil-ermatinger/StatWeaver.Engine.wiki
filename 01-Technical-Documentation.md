@@ -35,12 +35,13 @@ The engine provides:
 
 # Solution Structure
 
-The solution enforces Clean Architecture via separate projects per layer.
+The solution enforces Clean Architecture via separate projects per layer.<br>
 StatWeaver.Engine.sln
 
 ## StatWeaver.Engine.Domain
 
-**Project Type**: .NET Class LibraryResponsibility: Core business model & rules
+**Project Type**: .NET Class Library<br>
+**Responsibility**: Core business model & rules
 
 **Contains**:
 
@@ -65,7 +66,7 @@ StatWeaver.Engine.sln
 
 ## StatWeaver.Engine.Application
 
-**Project Type**: .NET Class Library
+**Project Type**: .NET Class Library<br>
 **Responsibility**: Use cases & orchestration
 
 **Contains**:
@@ -80,9 +81,9 @@ StatWeaver.Engine.sln
 **Folder Structure**:
 
 * /Features         → Feature slices (recommended)
->   /Builds         → Create/Update/Get/Calculate build use cases
->   /Games          → List/Get game + version use cases
->   /ReferenceData  → Skills/Stats/Tags lookup use cases (optional)
+ *   /Builds         → Create/Update/Get/Calculate build use cases
+ *  /Games          → List/Get game + version use cases
+ *  /ReferenceData  → Skills/Stats/Tags lookup use cases (optional)
 * /Abstractions     → Interfaces (repositories, IClock, ICurrentUser, ...)
 * /DTOs             → Application DTOs (use-case level contracts)
 * /Validation       → Validators (FluentValidation or custom)
