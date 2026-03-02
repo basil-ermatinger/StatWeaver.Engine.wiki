@@ -1,48 +1,211 @@
 # Vision & Goal
 
-The StatWeaver Engine i a modular, multi-game RPG build planning platform designed to serve as a reusable foundation for multiple RPG systems.
-The goal is to provide a clean, extensible engine that supports:
+StatWeaver Engine is a modular, multi-game RPG build planning platform designed as a reusable foundation for multiple RPG systems.
 
-* Multiple games and versioned content
-* Character classes and builds
-* Skills, passive trees, and items
-* Stats and modifier-based calculations
-* Modular game-specific extensions
+The engine provides:
+
+* Multi-game support
+* Version-aware content modeling
+* Modular stat & modifier calculation
+* Clean Architecture separation
+* Extensible game modules
 
 # High-Level Architecture
+
 ## Backend
-* ASP.NET Core Web API - HTTP interface & host
-* Entity Framework Core - ORM & persistence
-* Microsoft SQL Server - relational database
-* Clean Architecture - layered separation
+
+* ASP.NET Core Web API – HTTP interface & host
+* Entity Framework Core – ORM & persistence
+* Microsoft SQL Server – relational database
+* Clean Architecture layering
 
 ## Frontend
-* Framework to be defined
-* Modular feature-based structure
-* Skill tree visualization via graph rendering libraries
+
+* React + TypeScript
+* Feature-based modular structure
+* Skill tree visualization (graph-based rendering)
 
 # Architectural Principle
-* Clear separation of concerns (Domain, Application, Infrastructure, API)
-* Game-agnostic core with modular game extensions
-* Stronly typed relational model with flexible JSON extensions
+
+* Strict separation of concerns
+* Dependency rule (outer layers depend on inner layers only)
+* Game-agnostic core domain
 * Extensible stat calculation engine
-* Version-aware data modeling
+* Version-aware modeling
 
 # Solution Structure
-The solution follows a strict Clean Architecture approach. Each layer is implemented as a separate project to enforce dependency boundaries and long-term scalability.
+
+The solution enforces Clean Architecture via separate projects per layer.
+StatWeaver.Engine.sln
 
 ## StatWeaver.Engine.Domain
-**Project type**: .Net Class Library
-**Responsibility**: Pure domain model and business rules. No external framework dependencies.
+
+**Project Type**: .NET Class LibraryResponsibility: Core business model & rules
 
 **Contains**:
-* Entities (Game, Skill, Build, Stat, etc.)
-* Enums
-* Domain Services (when logic doesn't belong to a single entity)
-* Base abstraction (Entity, AggregateRoot)
 
-**Folder Structure**
-* /Entities        → Core domain aggregates
-* /Enums           → Domain-specific enumerations
+* Entities (Game, Build, Skill, Stat, etc.)
+* Value Objects
+* Enums
+* Domain Rules
+* Domain Events (optional)
+* Base abstractions
+
+**Folder Structure**:
+
+* /Entities         → Aggregate Roots & entities (Game, Build, Skill, Stat, ...)
+* /ValueObjects     → Immutable domain value types (e.g., StatKey, GameKey)
+* /Enums            → Domain enums (ModifierKind, SkillType, ...)
+* /Rules            → Business invariants & specifications
+* /Services         → Domain services (only when logic doesn’t fit an entity)
+* /Events           → Domain events (optional)
+* /Common           → Base classes & shared domain abstractions (Entity, AggregateRoot)
 
 **Dependencies**: None (inner-most layer)
+
+## StatWeaver.Engine.Application
+
+**Project Type**: .NET Class Library
+**Responsibility**: Use cases & orchestration
+
+**Contains**:
+
+* Commands & Queries
+* Handlers
+* DTOs
+* Validation
+* Repository interfaces
+* Result & error abstractions
+
+**Folder Structure**:
+
+* /Features         → Feature slices (recommended)
+>   /Builds         → Create/Update/Get/Calculate build use cases
+>   /Games          → List/Get game + version use cases
+>   /ReferenceData  → Skills/Stats/Tags lookup use cases (optional)
+* /Abstractions     → Interfaces (repositories, IClock, ICurrentUser, ...)
+* /DTOs             → Application DTOs (use-case level contracts)
+* /Validation       → Validators (FluentValidation or custom)
+* /Mapping          → Mapping profiles (AutoMapper optional)
+* /Errors           → Result types, error codes, exceptions mapping
+* /Common           → Cross-cutting helpers (paging, request context)
+
+**Dependencies**: Domain
+
+## StatWeaver.Engine.Infrastructure
+
+**Project Type**: .NET Class Library (EF Core)
+
+**Responsibility**: Technical implementations
+
+**Contains**:
+
+* DbContext
+* EF configurations
+* Migrations
+* Repository implementations
+* Seeding logic
+* External integrations
+
+**Folder Structure**:
+
+* /Persistence
+>  /DbContexts        → StatWeaverDbContext & factory classes
+>  /Configurations     → IEntityTypeConfiguration<> mappings
+>  /Migrations         → EF Core migrations (auto-generated)
+>  /Seeding            → Reference data initialization (Games, Skills, Stats)
+>  /Interceptors       → SaveChanges interceptors (audit handling, etc.)
+>  /Conventions        → Global EF conventions (string lengths, defaults)
+* /Repositories         → Concrete implementations of Application abstractions
+>  /Builds             → Build-specific repositories & projections
+>  /Games              → Game & version repositories
+>  /Common             → Shared base repository logic & helpers
+* /UnitOfWork           → Optional transaction orchestration
+* /Serialization        → JSON converters (ExtraJson handling, custom types)
+* /Time                 → Infrastructure implementations (e.g., SystemClock)
+* /Identity             → ICurrentUser implementation (future auth support)
+* /ServiceRegistration  → AddInfrastructure(...) extension & infrastructure service wiring
+
+**Dependencies**: Application, Domain
+
+## StatWeaver.Engine.API
+
+**Project Type**: ASP.NET Core Web API
+**Role**: Startup Project
+
+**Responsibility**: HTTP layer & application composition root
+
+**Contains**:
+
+* Controllers
+* Middleware
+* DI configuration
+* Swagger/OpenAPI setup
+
+**Folder Structure**:
+
+* /Controllers      → REST endpoints (thin controllers)
+* /Contracts        → API-specific request/response models (optional separation)
+* /Middleware       → Exception handling, logging, correlation, etc.
+* /Filters          → Action/Result filters (optional)
+* /Auth             → Authentication/Authorization (future)
+* /OpenApi          → Swagger configuration, examples
+* /CompositionRoot  → Service registration (modules, pipeline wiring)
+* Program.cs        → Host & HTTP pipeline
+* appsettings*.json → Environment configuration
+
+**Dependencies**: Application, Infrastructure (composition root)
+
+## StatWeaver.Engine.GameModules.[GameName]
+
+**Project Type**: .NET Class Library
+**Responsibility**: Game-specific extensions
+
+**Contains**:
+
+* Seed data
+* Custom rule providers
+* DI registration
+* Optional overrides
+
+**Folder Structure**:
+
+* /Registration     → DI registration extension methods (Add[GameName]Module)
+* /Data             → Seed/import files (JSON/CSV) + loaders
+* /Rules            → Game-specific stat calculation providers
+* /Overrides        → Optional engine override implementations
+* /Mapping          → Game-to-core mapping helpers
+* /Validation       → Game-specific validation (optional)
+
+**Dependencies**: Application, Domain
+
+## Dependency Rules
+API → Application → Domain
+Infrastructure → Application & Domain
+GameModules → Application & Domain
+
+Domain never depends on outer layers.
+
+# Core Engine Responsibilities
+
+* Managing games and versions
+* Managing builds and character classes
+* Handling skill and passive selections
+* Applying stat modifiers
+* Providing calculation endpoints
+
+# Database Strategy
+
+* Relational core schema
+* Hybrid identity strategy (int + Guid + Identifikation)
+* Audit fields (_CreatedAt, _ModifiedAt)
+* GameId as partition key
+* Version-aware reference data
+
+# Extensibility Strategy
+
+* To integrate a new game:
+* Create a GameModule project
+* Register services via DI
+* Provide seed data
+* Implement custom calculation logic
