@@ -85,6 +85,9 @@ StatWeaver.Engine.sln
   * /Games          → List/Get game + version use cases
   * /ReferenceData  → Skills/Stats/Tags lookup use cases (optional)
 * /Abstractions     → Interfaces (repositories, IClock, ICurrentUser, ...)
+  * /CQRS           → Messaging contracts for the application layer (ICommand, IQuery, ICommandHandler, IQueryHandler)
+  * /Persistence    → Data access contracts used by the application layer (e.g. IGameRepository, IGameQueries)
+  * /Services       → Cross-cutting application service contracts
 * /DTOs             → Application DTOs (use-case level contracts)
 * /Validation       → Validators (FluentValidation or custom)
 * /Mapping          → Mapping profiles (AutoMapper optional)
