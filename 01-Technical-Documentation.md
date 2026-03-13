@@ -66,23 +66,37 @@ StatWeaver.Engine.sln
 
 ## StatWeaver.Engine.Application
 
-**Project Type**: .NET Class Library<br>
-**Responsibility**: Use cases & orchestration
+### Project Type
+.NET Class Library<br>
 
-**Contains**:
+### Responsibility
+Use cases, orchestration, CQRS contracts, and application flow
+
+### Contains
 
 * Commands & Queries
 * Handlers
 * DTOs
 * Validation
-* Repository interfaces
+* Repository / query abstractions
 * Result & error abstractions
 
-**Folder Structure**:
+### Folder Structure
 
-* /Features         → Feature slices (recommended)
+* /Features → Feature slices (recommended)
+  * /Games → List/Get game + version use cases
+    * /Commands
+      * /CreateGame → Command + handler + request-specific DTOs/validators
+      * /UpdateGame → Command + handler + request-specific DTOs/validators
+      * /DeleteGame → Command + handler
+    * /Queries
+      * /GetGame → Query + handler + response DTOs
+      * /GetGames → Query + handler + response DTOs
+      * /GetGameVersions → Query + handler + response DTOs  
   * /Builds         → Create/Update/Get/Calculate build use cases
-  * /Games          → List/Get game + version use cases
+    * /Commands → Build write use cases
+    * /Queries → Build read use cases
+  * ...
   * /ReferenceData  → Skills/Stats/Tags lookup use cases (optional)
 * /Abstractions     → Interfaces (repositories, IClock, ICurrentUser, ...)
   * /CQRS           → Messaging contracts for the application layer (ICommand, IQuery, ICommandHandler, IQueryHandler)
@@ -93,6 +107,17 @@ StatWeaver.Engine.sln
 * /Mapping          → Mapping profiles (AutoMapper optional)
 * /Errors           → Result types, error codes, exceptions mapping
 * /Common           → Cross-cutting helpers (paging, request context)
+
+### Placement Rules for Commands, Queries and Handlers
+
+* **Commands** belong inside the feature-specific folder:
+      /Features/[Feature]/Commands/[UseCase]
+* **Command Handlers** belong in the same use-case folder as their command.
+* **Queries** belong inside the feature-specific folder:
+      /Features/[Feature]/Queries/[UseCase]
+* **Query Handlers** belong in the same use-case folder as their query.
+* **Feature-specific DTOs** should live alongside the corresponding command/query when they are only used by that use case.
+* **Shared DTOs** can be placed in /DTOs when reused across multiple features.
 
 **Dependencies**: Domain
 
