@@ -218,6 +218,31 @@ Testing is split by test type, not by forcing one shared base class across all p
 * StatWeaver.Engine.API.Tests             → API integration tests (optional)
 * StatWeaver.Engine.Testing               → Shared test utilities and reusable test infrastructure
 
+**Project Type**
+
+.NET Class Library (Test utility library)
+
+**Responsibility**:
+
+Provides reusable test infrastructure and helper utilities shared across multiple test projects.
+
+**Typical Contents**:
+* Integration test base classes (e.g., `SqlServerIntegrationTestBase`)
+* API test base classes (`ApiIntegrationTestBase`)
+* Test data builders
+* Fakes / stubs
+* Custom assertions
+* General testing helpers
+
+**Dependencies:**
+
+* StatWeaver.Engine.Infrastructure (for `DbContext` and EF configuration when required)
+* Microsoft.EntityFrameworkCore
+* Microsoft.EntityFrameworkCore.SqlServer
+* Microsoft.VisualStudio.TestTools.UnitTesting
+
+Other test projects ("Application.Tests", "Domain.Tests", "Infrastructure.Tests", "API.Tests") may reference this project to reuse shared testing infrastructure.
+
 ### Recommended Folder Structure for StatWeaver.Engine.Testing
 
 * /TestInfrastructure → Shared test base classes and reusable test setup
