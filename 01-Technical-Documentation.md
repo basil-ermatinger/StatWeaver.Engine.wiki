@@ -206,6 +206,45 @@ Use cases, orchestration, CQRS contracts, and application flow
 
 **Dependencies**: Application, Domain
 
+## Testing Structure
+
+Testing is split by test type, not by forcing one shared base class across all projects. SQL Server / EF Core integration test infrastructure is separated from pure unit tests.
+
+### Recommended Test Projects
+
+* StatWeaver.Engine.Application.Tests     → Application handler tests / use-case tests
+* StatWeaver.Engine.Domain.Tests          → Pure domain unit tests
+* StatWeaver.Engine.Infrastructure.Tests  → Repository / persistence integration tests (optional)
+* StatWeaver.Engine.API.Tests             → API integration tests (optional)
+* StatWeaver.Engine.Testing               → Shared test utilities and reusable test infrastructure
+
+### Recommended Folder Structure for StatWeaver.Engine.Testing
+
+* /TestInfrastructure → Shared test base classes and reusable test setup
+  * SqlServerIntegrationTestBase.cs
+  * ApiIntegrationTestBase.cs → optional, for WebApplicationFactory / API tests later
+* /Builders → Test data builders (GameBuilder, GameVersionBuilder, ...)
+* /Fakes → Reusable fakes / stubs / mocks
+* /Assertions → Custom assertions and test helpers
+* /Common → Shared testing utilities
+
+### Usage Rules
+
+* SqlServerIntegrationTestBase should be used only for tests that require a real SQL Server / EF Core database
+* Domain.Tests should usually not inherit from SqlServerIntegrationTestBase
+* Application.Tests may use SqlServerIntegrationTestBase when testing handlers against a real migrated database.
+* Infrastructure.Tests are a natural place for SqlServerIntegrationTestBase
+* Api.Tests should typically use a dedicated ApiIntegrationTestBase later instead of the SQL base class directly
+* Shared test utilities that are reused across multiple test projects should live in StatWeaver.Engine.Testing
+
+### Responsibility Split
+
+* Domain.Tests → fast unit tests without database dependencies
+* Application.Tests → handler/use-case tests, optionally with real database integration
+* Infrastructure.Tests → persistence and repository tests
+* API.Tests → full-stack HTTP integration tests
+* Testing → reusable base classes, builders, fakes and helpers 
+
 ## Dependency Rules
 * API → Application → Domain
 * Infrastructure → Application & Domain
